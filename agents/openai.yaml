@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Fork · 研究路线探索"
+  short_description: "从不同假设出发设计判别实验，保护高潜力方向，复盘研究是否偏离初衷"
+  default_prompt: "用 $research-fork 复盘我的研究，找出被过早放弃的解释和可能跑偏的地方，给出最能改变下一步决策的低成本验证。"
