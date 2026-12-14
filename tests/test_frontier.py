@@ -73,11 +73,11 @@ class FrontierTest(unittest.TestCase):
         self.assertEqual(replay(parked)['routes'][1]['state'], 'parked')
         self.assertIsNone(replay(parked)['reserved'])
         self.assertEqual(flags(parked), {'A', 'C'})
-        reopen = {'op': 'reopen', 'id': 'H2', 'why': '新增配对记录'}
+        reopen = {'op': 'reopen', 'id': 'H2', 'why': 'New paired records are available.'}
         self.assertEqual(flags(parked + [reopen, SAMPLE[-1]]), {'B', 'C'})
 
     def test_cannot_reuse_superseded_evidence(self):
-        reopen = {'op': 'reopen', 'id': 'H1', 'why': '原数据存在错行'}
+        reopen = {'op': 'reopen', 'id': 'H1', 'why': 'The original records contained misaligned rows.'}
         with self.assertRaises(ValueError):
             replay(SAMPLE + FOLLOWUP + [reopen, FOLLOWUP[1]])
 
@@ -113,7 +113,7 @@ class FrontierTest(unittest.TestCase):
 
     def test_park_requires_reopening_condition(self):
         with self.assertRaises(ValueError):
-            replay(SAMPLE + [{'op': 'park', 'id': 'H2', 'why': '待定'}])
+            replay(SAMPLE + [{'op': 'park', 'id': 'H2', 'why': 'Pending'}])
 
     def test_review_resets_only_the_review_counter(self):
         seq = SAMPLE + [SAMPLE[4]] * 3
@@ -140,7 +140,7 @@ class FrontierTest(unittest.TestCase):
 
     def test_read_only_cli_with_spaces_unicode_and_bom(self):
         with tempfile.TemporaryDirectory() as tmp:
-            log = Path(tmp) / '中文 记录.jsonl'
+            log = Path(tmp) / 'résumé notes.jsonl'
             log.write_text(EXAMPLE.read_text(encoding='utf-8'), encoding='utf-8-sig')
             before = log.read_bytes()
             for mode in ('check', 'brief'):
@@ -152,10 +152,15 @@ class FrontierTest(unittest.TestCase):
             log.write_bytes(before + b'{"op":"fact","op":"run"}\n')
             error = cli('check', log)
             self.assertEqual(error.returncode, 2)
-            self.assertIn('第 8 行', error.stderr)
+            self.assertIn('Line 8:', error.stderr)
+
+    def test_readmes_link_to_each_other(self):
+        for current, other in [('README.md', 'README.zh-CN.md'), ('README.zh-CN.md', 'README.md')]:
+            text = (ROOT / current).read_text(encoding='utf-8')
+            self.assertIn(f']({other})', text)
 
     def test_document_links_resolve_inside_the_package(self):
-        for file in [ROOT / 'README.md', ROOT / 'SKILL.md', *(ROOT / 'references').glob('*.md')]:
+        for file in [*ROOT.glob('*.md'), *(ROOT / 'references').glob('*.md')]:
             for link in re.findall(r'\]\(([^)]+)\)', file.read_text(encoding='utf-8')):
                 if '://' in link:
                     continue

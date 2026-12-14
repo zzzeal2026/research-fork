@@ -1,46 +1,46 @@
-# 方向生成与候选筛选
+# Generate and select research directions
 
 ## A
 
-### 让相同事实产生不同预测
+### Find explanations that disagree on a prediction
 
-先摘录不含推荐方案的材料：目标、约束、已知事实、反例和关键未知量。暂时遮住方法名、作者声望、已投入的工时和主线排名。已有上下文中的偏好仍会影响判断，不能宣称做了独立盲评。无需额外 Agent。
+Prepare a short brief containing only the goal, constraints, observations, counterexamples, and key unknowns. Temporarily omit method names, author reputations, sunk effort, and rankings. You can do this without another agent. Earlier context can still bias your judgment, so do not describe this exercise as an independent blind review.
 
-优先选能打破当前共识的操作。已有候选全在同一个层面时，换到另一层：
+Look for an assumption shared by the current candidates. If the proposals all vary the same detail, change the question at a different level.
 
-| 候选共同接受了什么 | 怎样摆脱这个限制 | 必须交出的东西 |
-|---|---|---|
-| 问题由同一种机制引起 | 假设该机制完全不存在，用选择效应、测量方式或更简单的过程重现现象。 | 两种机制在哪个条件下给出不同预测？ |
-| 现有数据表示足够 | 构造在当前表示下完全相同、正确决策却不同的两个实例。 | 哪个新增观测最少且足以区分？若区分不了，能否给出界限？ |
-| 异常可以丢掉 | 选一个主线最难解释的可靠负结果，反过来把它当作必须解释的主要现象。 | 新解释能否提前预测另一个异常，同时解释普通样本？ |
-| 解法必须来自本领域 | 找到具有相同约束或不变量的其他问题，写出对象、操作和限制的逐项对应。 | 可以迁移的预测是什么？对应在哪个条件下失效？ |
-| 必须添加组件 | 禁用主线核心部件，或用便宜的固定规则替换，资源和输入保持可比。 | 如果替代品也有效，原方案中的什么仍有独立价值？ |
+| Shared assumption | Challenge | What to identify |
+| --- | --- | --- |
+| One mechanism causes the phenomenon. | Try to reproduce it without that mechanism, using a selection effect, a measurement artifact, or a simpler process. | Under what conditions would the explanations disagree? |
+| The representation captures what matters. | Construct two cases that look identical in this representation but require different decisions. | What is the smallest extra observation that distinguishes them? If none is available, what limit can you establish? |
+| Anomalies can be discarded. | Take the most reliable negative result the leading explanation struggles with. Treat it as the primary phenomenon to explain. | Can the alternative predict another anomaly in advance while still explaining ordinary cases? |
+| The solution must come from this field. | Find a problem elsewhere with the same constraints or invariants. Map the objects, operations, and limits explicitly. | Which prediction carries over? Where does the analogy break down? |
+| Progress requires another component. | Disable the central component or replace it with a cheap fixed rule at comparable cost and with the same inputs. | If the substitute works, what independent value remains in the original approach? |
 
-把候选压缩成 **解释 → 共同可观察的对照 → 每条路线各自的预测 → 决策差异**。先检查是否存在区分条件，再投入实现。两个解释可能同时成立；这种情况下寻找使它们相对贡献不同的条件，不强行选一个赢家。
+Summarize the comparison as **explanations → shared test → distinct predictions → different decisions**. Check that a distinguishing condition exists before investing in implementation. If both mechanisms could operate together, look for conditions that change their relative contributions rather than forcing a single winner.
 
-**理论研究示例**：有人猜想“只要输入元素相同，改变分组就不会改变运算结果”。先分开“只改括号”和“允许重排”。矩阵乘法满足结合律，但一般不满足交换律。用一对不交换的矩阵就能排除更强的版本，同时保留固定顺序的命题。一次反例把后续工作从穷举测试转成寻找精确的成立条件。
+**Theory example.** Consider the conjecture that regrouping the same inputs leaves an operation's result unchanged. Separate changes to parentheses from changes to order. Matrix multiplication is associative but generally noncommutative. A single pair of noncommuting matrices rules out the stronger version while leaving the fixed-order claim intact. The next task is to characterize when the claim holds, rather than enumerate more examples.
 
-**经验研究示例（假设场景）**：学习工具让学生解释错因，当堂正确率上升。给提示换语气、调长度、加例子都属于提示设计。真正有分歧的是：学生学会了迁移，还是提示泄露了答案？控制总用时和反馈内容，让两组次日独立完成陌生变式。迁移解释预期仍有差距；纯线索解释预期差距缩小到可忽略的范围。预先定义有实际意义的差距和不确定区间；样本太少时保留两种解释。若效果只出现在熟悉题型，再检查题型记忆。
+**Empirical example (fictional).** In-class accuracy rises after a learning tool asks students to explain mistakes. Changing hint length, tone, or examples only varies the hint design. The question is whether students learned to transfer a skill or the hints gave away the answer. Hold time and feedback content constant. Give both groups unfamiliar problems without assistance the next day. Transfer predicts a persistent advantage; the hints-only account predicts a negligible gap. Define what difference matters and how to handle uncertainty before inspecting results. Keep both explanations if the sample is too small. If gains appear only on familiar formats, test whether students memorized those formats.
 
 ## B
 
-### 让高潜力方向获得一次公平验证
+### Give a promising alternative a fair test
 
-**从淘汰记录倒查。** 找出那个一旦成立最能改变研究结论、却没真正得到验证的方向。尝试补完：“它预测了 X；在满足前提的条件下，我们观察到 Y，所以放弃 Z。”无法补完时，查明实际原因。优先处理证据会让当前决策逆转的候选。
+**Audit past rejections.** Find the untested idea that would most change the conclusion if true. Try to finish this sentence: “It predicted X. With its assumptions satisfied, we saw Y, so we rejected Z.” If you cannot, find out why the idea was actually dropped. Prioritize candidates whose evidence could reverse the current choice.
 
-| 已有依据 | 合适的处置 |
-|---|---|
-| 有效反例或可重复的矛盾，且满足适用条件 | 明确被推翻的具体预测、范围和证据位置。不要扩大到整个方法家族。 |
-| 代码坏了、数据不适用、检验力不足 | 记录为未判定。只有修复成本合理时重试。 |
-| 成本超限、缺少数据、与当前硬约束冲突 | 搁置，写出可以重启的条件。 |
-| 另一条路更成熟、文献更多、已有代码可用 | 这只说明成本不同。比较获得一条关键证据的成本，暂不比较完整系统。 |
+| Reason for rejection | How to handle it |
+| --- | --- |
+| A valid counterexample or reproducible contradiction under the stated conditions | Identify the specific prediction it rules out, the scope, and the evidence location. Avoid generalizing to the entire family. |
+| Broken implementation, unsuitable data, or insufficient statistical power | Record the outcome as undecided. Retry only if the repair is affordable. |
+| Cost exceeds the budget, data are missing, or a hard constraint blocks the work | Park the idea and record the observable condition that would allow it to resume. |
+| A competing method has more literature, mature code, or a head start | Compare the cost of obtaining one decisive piece of evidence before comparing the cost of two complete systems. |
 
-**核对创新主张。** 如果用户看重原创性，找最接近的已有解法，问“把我们的术语全部换成它的术语，还剩下哪个它做不到的预测、保证或可解释现象？”若只剩实现差异，按工程改进评估。没有核查先例时，不宣称首创。
+**Check novelty.** If originality matters, identify the closest prior solution. Restate the proposal in that work's terminology. What prediction, guarantee, or explanation is still beyond the prior method? If only implementation differences remain, assess them as engineering improvements. Avoid claiming priority before checking prior work.
 
-**分两遍选择。** 第一遍只看问题价值、预测差异和成功或失败分别能改变什么。第二遍恢复约束、证据强弱、已有工作与成本。保留最有把握交付的方案，另选一个有实质分歧、值得花小额预算验证的挑战者。不要用一个综合分抹掉它们的差别。若没有合格挑战者，说明原因即可。
+**Select in two passes.** First compare the importance of the question, the differences in predictions, and what success or failure would change. Then restore constraints, evidence quality, prior work, and cost. Keep the most dependable option for delivery and, when justified, one genuinely different alternative worth a small test. A single weighted score can hide the distinction. If no alternative qualifies, say why.
 
-**把验证排进下一步。** 若决定保护某个方向，在下一次非必要主线优化之前安排它的判别测试。写明测试、实际预算上限、终止条件、超过上限后的处置。先查现有材料能否以更低成本回答同一问题。资源只够一次验证时，优先让同一次观测检验两条路线。不得凭空追加算力、经费或用户时间。
+**Make the test a real commitment.** Schedule the alternative's test before the next discretionary optimization of the leading approach. Specify the test, spending cap, stopping condition, and action at the cap. Check whether existing material answers the question more cheaply. If only one test is affordable, look for an observation that probes both hypotheses. Stay within the user's time, compute, and spending limits.
 
-例如：“先用一节课已有的匿名作答记录，比对原题与无提示变式上的变化，限 30 分钟。记录不含变式题就停，等有配对记录再做；观察性差异只用于决定是否值得做对照实验。”这是一次有边界的试探，不能直接证明因果关系。
+For example: “Spend at most 30 minutes comparing performance on original problems and unfamiliar, unassisted variants in anonymized records from one lesson. If the records lack variants, stop until paired records are available. Use any observed differences only to decide whether a controlled experiment is worthwhile.” This comparison alone cannot establish causality.
 
-挑战者获得的是一次验证机会。验证后按证据决定推进、收窄、搁置或放弃。保护期结束后仍然不明确时，只有新增信息足以改变设计才再投入。
+The commitment covers one test. Afterward, advance, narrow, park, or drop the claim according to the evidence. If the result is inconclusive, invest again only when new information would change the design.

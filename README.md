@@ -1,67 +1,69 @@
-# Research Fork · 研究路线探索
+# Research Fork
 
-**下一轮该研究什么？什么证据会让我们改变选择？**
+**English** · [简体中文](README.zh-CN.md)
 
-Research Fork 是一个面向开放式研究的 Agent Skill。它帮助你找出真正有分歧的研究假设，给有潜力的方向留出验证机会，并检查连续迭代有没有偏离最初的问题。
+**What should we investigate next? What evidence would change our minds?**
 
-*An agent skill for exploring competing hypotheses, protecting promising alternatives, and detecting research drift. Includes an optional, read-only Python tool for replaying research decisions.*
+Research Fork is an agent skill for open-ended research. It helps you find hypotheses that make different predictions, give promising alternatives a fair test, and notice when a better score stops telling you anything about your original claim.
 
-## 一个例子
+## When a better score leaves the question open
 
-假设你在研究一种教学方法：让学生解释错因，能否让他们第二天独立解出陌生题目？加入解释环节和答题提示后，当堂正确率从 62% 升到了 80%。下一轮应该继续优化提示吗？
+Suppose you want to know whether explaining mistakes helps students solve unfamiliar problems the next day. You add two things to a lesson: a prompt to explain each mistake and hints about the correct answer. In-class accuracy jumps from 62% to 80%. Should you spend the next round refining the hints?
 
-这个结果同时符合两种解释：学生学会了迁移，或者提示让原题变得更容易。继续提高当堂分数，很难分清二者。
+Two explanations fit the result. Students may have learned a transferable skill, or the hints may simply have made the original problems easier.
 
-Research Fork 会建议先查已有记录：在练习时长和提示条件相同的情况下，比较解释错因与普通复习两组**次日、无提示、陌生题**的表现。如果缺少这项观测，就明确记录证据缺口，保留两种解释。
+Research Fork suggests checking existing records first. Compare students who explained their mistakes with students who spent the same time reviewing, holding hints constant. How did the groups perform **the next day, on new problems, without hints**? If nobody measured that outcome, record the gap and keep both explanations open.
 
-这个虚构案例可以用仓库自带的[示例日志](references/example.jsonl)回放。
+You can replay this fictional example with the [sample log](references/example.jsonl).
 
-## 四种常见困境
+## Four ways research can get stuck
 
-| 困境 | 研究动作 |
+| Symptom | What the skill asks you to do |
 | --- | --- |
-| A · 所有想法都差不多 | 改变一个关键假设，寻找候选解释会给出不同预测的情境。 |
-| B · 好想法总在评审时落选 | 区分“已被反驳”和“还没测过”，给值得验证的挑战者一次预算明确的测试。 |
-| C · 开始很好，越做越平庸 | 找出第一次偏离原主张的改动，保留后续补丁，只替换核心机制，检查收益来自哪里。 |
-| D · 研究很深，却跳不出框架 | 从已知事实重新出发，构造代理指标与真实目标会给出相反排序的案例。 |
+| **A · Every idea sounds alike** | Change a shared assumption. Find a case where the competing explanations predict different outcomes. |
+| **B · Good ideas get cut too early** | Separate untested ideas from refuted ones. Give a promising alternative one test with a clear spending limit. |
+| **C · The project drifts from its original claim** | Trace the first change that broke the link between results and evidence. Keep the later fixes and swap out just the proposed mechanism. |
+| **D · The framing never changes** | Start again from observations. Look for a case where the metric and the real goal would rank two options in opposite orders. |
 
-四种情况可以并存。证据充分时可以收敛，也可以因为成本停止探索；两者应当分别记录。
+Several problems can arise at once. When you stop exploring, record whether the evidence settled the question or you ran out of resources.
 
-## 安装与调用
+## Install
 
-仓库根目录就是 Skill 目录。将仓库克隆到 Agent 使用的技能目录，文件夹名保留为 `research-fork`。例如，使用 `~/.codex/skills` 时：
+The repository root is the skill directory. Clone it as `research-fork` under your agent's skills directory. For example, if your skills live in `~/.codex/skills`:
 
 ```sh
 git clone https://github.com/zzzeal2026/research-fork.git ~/.codex/skills/research-fork
 ```
 
-也可以下载仓库 ZIP，解压并将最外层目录重命名为 `research-fork`。确认 `research-fork/SKILL.md` 直接位于该目录下。
+Alternatively, download the repository ZIP, extract it, and rename the top-level folder to `research-fork`. Place it in your skills directory so that `research-fork/SKILL.md` is directly inside it.
 
-在支持 Skill 的对话中，可以直接使用以下提示：
+## Try it
 
-> 用 $research-fork 从零探索这个选题。找出几个会对同一现象给出不同预测的解释，再挑一个最便宜的区分方法。
+> Use $research-fork to explore this topic from scratch. Find explanations that make different predictions about the same observation, then propose the cheapest test that could distinguish them.
 
-> 用 $research-fork 复盘最近几轮研究。我们最初想证明什么？从哪一次改动开始，指标在进步，证据却没变强？
+> Use $research-fork to review our last few experiments. What was the original claim? When did the score start improving without the evidence getting stronger?
 
-> 用 $research-fork 重新评估被搁置的方向。只保留原始目标、硬约束和可核查事实，看看会不会做出不同的选择。
+> Use $research-fork to reconsider the ideas we set aside. Starting with just the goal, constraints, and verifiable observations, would we make the same choice?
 
-## 可选：跨轮次复盘
+## Optional: review a research log
 
-单次讨论只需要 [SKILL.md](SKILL.md) 和相关参考资料。长期项目可以沿用已有研究记录，也可以使用 JSONL 日志。下列命令在仓库根目录运行，脚本仅使用 Python 3.9+ 标准库。Windows 下将 `python3` 换成 `py -X utf8`。
+For a one-off discussion, the agent only needs [SKILL.md](SKILL.md) and the relevant guides. For longer projects, keep your existing research notes or use the optional JSONL log.
+
+Run these commands from the repository root. The tool uses only the Python 3.9+ standard library. On Windows, replace `python3` with `py -X utf8`.
 
 ```sh
 python3 scripts/frontier.py check references/example.jsonl
 python3 scripts/frontier.py brief references/example.jsonl
 ```
 
-- `check` 回放事件。示例会同时提示 **B**（H2 的验证承诺尚未兑现）和 **C**（H1 连续两次改动没有检验核心主张）。
-- `brief` 只输出原始目标、硬约束和标为事实的观测，便于重新构思。它不替你判断哪些观测可靠。
+- `check` replays the log. The sample flags both **B** (the promised test of H2 is still pending) and **C** (two changes to H1 without testing its central claim).
+- `brief` prints only the original goal, hard constraints, and observations marked as facts, with their line numbers. You still need to assess the reliability of those observations.
 
-脚本只读取指定文件，不联网、不写入日志、不自动执行实验。请把真实研究日志保存在自己的项目中，避免将未公开数据提交到公开仓库。
+The tool reads the file you specify. It does not access the network, modify the log, or run experiments. Keep real logs in your own project to avoid publishing private research data.
 
-[方向生成与筛选](references/explore.md) · [主张漂移与问题重构](references/recover.md) · [日志格式与示例](references/ledger.md)
+[Explore alternatives](references/explore.md) · [Diagnose drift and reframe](references/recover.md) · [Log format and examples](references/ledger.md)
 
-## 测试与许可
+## Tests and license
 
 ```sh
 python3 -m unittest discover -s tests -v

@@ -1,53 +1,62 @@
-# 跨轮次复盘
+# Review research decisions across rounds
 
-## 何时使用
+## When to use a log
 
-已有研究系统就把下面的关键字段映射到现有记录。独立项目需要跨轮次保存状态，且允许写入时，可在项目的研究目录维护一份 UTF-8 JSONL 文件，按发生顺序每行追加一个对象。每个独立研究问题一份，避免把项目数据存进 Skill 安装目录。一次性咨询直接在对话中记录结论。
+If the project already has a research record, map the fields below to it. If a standalone project needs persistent state and writing is allowed, keep one UTF-8 JSONL file per research question in the project's research directory. Append one object per line in chronological order. Keep project data outside the installed skill. For a one-off consultation, record the decision in the conversation.
 
-脚本只需 Python 3.9+ 标准库。以下命令在 Skill 目录运行，实际项目请替换成日志的绝对路径。在 Windows 用 `py -X utf8`，其他平台可用 `python3`。
+The tool uses only the Python 3.9+ standard library. Run the commands from the skill directory. For real projects, substitute the absolute path to your log. On Windows, use `py -X utf8` in place of `python3`.
 
-```text
-py -X utf8 scripts/frontier.py check references/example.jsonl
-py -X utf8 scripts/frontier.py brief references/example.jsonl
+```sh
+python3 scripts/frontier.py check references/example.jsonl
+python3 scripts/frontier.py brief references/example.jsonl
 ```
 
-- **check**：在分配下一次投入之前回放记录。看 `reserved` 和 `flags`，再按行号回查原文和证据。输出包括所有路线的原始预测、最近一次判断和搁置原因。示例应提示 B、C：H2 已获验证承诺，H1 连改两次却没测迁移。
-- **brief**：只输出原目标、硬约束和人工标记为 `fact` 的观测及行号。用它重新构思一轮，再对照原路线。它会排除方法排名、代理指标、证据路径和运行备注，但无法消除模型已经看到的上下文。检查观测是否夹带偏好或敏感信息；不要把遗漏的负结果当成不存在。
-- 日志格式错误时退出码为 2；正常回放为 0，提示不拦截流程。脚本不修改文件、不发起实验、不计算经费。机制是否独立、试验是否公平、证据是否足够都需要实际复核。
+- **check** replays decisions before the next investment. Read `reserved` and `flags`, then follow the line numbers back to the evidence. The report includes the original predictions, latest assessment, and reasons for parking a route. The example flags B and C: H2 still has a pending test, and H1 has undergone two changes without a test of transfer.
+- **brief** prints the original goal, hard constraints, and observations explicitly recorded as `fact`, with their line numbers. Try generating alternatives from that brief, then compare them to the existing routes. The brief omits rankings, proxy metrics, source paths, and run notes. It cannot undo prior exposure to the full context. Check the observations for hidden preferences, sensitive details, and missing negative results.
+- A malformed log returns exit code 2. Successful replay returns 0 even if there are reminders. The tool does not write files, conduct experiments, or track actual spending. You must assess whether the mechanisms are distinct, comparisons are fair, and evidence is sufficient.
 
-## 记录规则
+## Event format
 
-[七行虚构示例](example.jsonl) 展示起始记录。只在发生对应事件时追加；没有真实运行时不要补造 `run`。首次接手历史项目可从已核实的记录重建，注明来源。`op` 指定事件类型：
+Start with the [seven-line fictional example](example.jsonl). Record only events that happened. Never invent a `run` for a proposed test. To reconstruct an existing project, use verified records and cite their sources. The `op` field identifies the event:
 
-| op | 字段及语义 |
-|---|---|
-| frame | 首条且只出现一次。`goal` 为真实目标；`constraints` 为硬约束字符串数组，可空；`proxy` 为现用指标，未知写“未确定”。用户改变根目标时另开记录并保留原项目引用。 |
-| fact | `obs` 是中性、可核查的观测；`source` 为出处。只把重构问题需要的关键事实转入这里，包括反常结果；不把解释伪装成观测。 |
-| route | `id` 唯一；`family` 为机制类别，相同机制复用标签；`claim` 原命题；`probe` 最小验证；`expect` 预测；`against` 削弱预测的观测。预测实质变化时新建 id。 |
-| reserve | `id`、`cap`：承诺优先验证该路线的 probe，写明成本上限和停止条件。一次保留一项明确承诺，其他候选仍可并存。 |
-| run | `id`、`kind`、`action`、`obs`、`source`。kind 取 `patch`（工程变化）、`invalid`（无效执行）、`probe`（真正检验了预测）。只有 probe 必填且允许 `effects`，见下例。来源指向原始记录、证明或可复查的分析。 |
-| park | `id`、`why`、`reopen_if`：搁置原因和可观察的重启条件。 |
-| refute | `id`、`why`、整数 `evidence`：引用本轮激活后对该路线标为 against 的 probe 的**文件行号**。人工复核证据确实足以否定该范围内的预测后再写。 |
-| reopen | `id`、`why`：记录新证据或已满足的条件，恢复搁置或已反驳的路线。若改变了命题，请新建路线。 |
-| review | `counterexample`：检查过的目标与代理冲突案例；`decision`：保留或改变框架的理由。可附 `proxy` 更新指标。不要为清除提醒而写空复盘。 |
+| op | Fields and meaning |
+| --- | --- |
+| `frame` | Must be first and appear exactly once. `goal` is the intended outcome. `constraints` is an array of hard constraints, possibly empty. `proxy` is the current metric; use “undetermined” if unknown. If the user changes the underlying goal, start a separate log and retain a reference to the previous project. |
+| `fact` | `obs` is a neutral, verifiable observation. `source` identifies its origin. Include the key observations needed to reframe the problem, including anomalies. Keep explanations separate. |
+| `route` | Give each hypothesis a unique `id`. Reuse the same `family` label for the same mechanism. Record the original `claim`, minimal test (`probe`), prediction (`expect`), and observation that would weaken it (`against`). Use a new ID if the prediction changes materially. |
+| `reserve` | `id` identifies the route whose probe gets priority. `cap` states the cost limit and stopping condition. Only one commitment can be outstanding at a time; other routes may remain active. |
+| `run` | Include `id`, `kind`, `action`, `obs`, and `source`. The kind is `patch` (engineering change), `invalid` (failed execution), or `probe` (a test of a prediction). Only a probe accepts and requires `effects`. Point the source to a raw record, proof, or reproducible analysis. |
+| `park` | Give the route `id`, the reason (`why`), and an observable condition for resumption (`reopen_if`). |
+| `refute` | Give the route `id` and `why`. The integer `evidence` is the **file line number** of a probe marked `against` for this route since its latest activation. First verify that the evidence actually rules out the prediction within its stated scope. |
+| `reopen` | Give the `id` of a parked or refuted route and explain `why` new evidence or changed conditions justify reopening it. Use a new route if the claim has changed. |
+| `review` | Describe the potential conflict between the metric and goal in `counterexample`. Record the reason for keeping or changing the framing in `decision`. Optionally set a new `proxy`. Do not log an empty review to clear a reminder. |
 
-`effects` 只列出本次确实检验的活跃路线，包含本次 `id`。值为 `support`、`against` 或 `unclear`；后者表示检验有效但结论未定。有效验证会兑现所列路线的承诺；补丁和无效执行不会。到达上限仍无法判断时，明确搁置并记录重启条件。一次对照可以同时检验多条路线，只记一次运行。
+Include in `effects` only the active routes actually tested, including the run's own `id`. Each value is `support`, `against`, or `unclear`. Use `unclear` for a valid but inconclusive test. A valid probe fulfills the commitment for any route it tests. A patch or failed run does not. At the spending limit, park an unresolved route and record its reopening condition. A single comparison can test several routes; log it as one run.
 
-以下四行是示例的**虚构后续**。如需演练，把七行示例复制到临时文件后再追加，保留原行号。实际使用时请换成真实证据。
+## Play through two possible outcomes
+
+**The records exist.** Copy the seven sample lines to a temporary file, then append these four fictional events without adding blank lines. The probe must land on line 8 so the next event can cite it. Use real evidence in your own work.
 
 ```jsonl
-{"op":"run","id":"H2","kind":"probe","action":"复核已有等时随机四组记录","obs":"线索使当堂成绩提高 16 个百分点。两种线索条件下，解释环节的次日效应区间均落在正负 2 个百分点内。","source":"虚构示例：T3 四组报告","effects":{"H1":"against","H2":"support"}}
-{"op":"refute","id":"H1","evidence":8,"why":"在该样本与时长下，排除事先约定的至少 5 个百分点收益；未否定更小的效应。"}
-{"op":"review","counterexample":"给出答案提高当堂正确率，但可能不改善次日迁移。","decision":"用无提示新题复核目标，当堂成绩保留为辅助指标。","proxy":"次日无提示变式题正确率"}
-{"op":"fact","obs":"已有同等时长的随机对照记录显示，两种线索条件下解释环节对次日新题成绩的影响区间均落在正负 2 个百分点内。","source":"虚构示例：T3 四组报告"}
+{"op":"run","id":"H2","kind":"probe","action":"Review existing randomized records for four groups with equal practice time.","obs":"Hints raised in-class accuracy by 16 percentage points. With and without hints, the uncertainty intervals for the next-day effect of explanation fell entirely within ±2 percentage points.","source":"Fictional example: four-group report T3","effects":{"H1":"against","H2":"support"}}
+{"op":"refute","id":"H1","evidence":8,"why":"For this sample and practice duration, the results rule out the specified gain of at least 5 percentage points. Smaller effects remain possible."}
+{"op":"review","counterexample":"Giving away answers can raise in-class accuracy without improving next-day transfer.","decision":"Measure transfer on new problems without hints. Retain in-class accuracy as a secondary metric.","proxy":"Next-day accuracy on new problems without hints"}
+{"op":"fact","obs":"In the randomized comparison with equal practice time, the interval for the effect of explanation on next-day accuracy lay within ±2 percentage points in both hint conditions.","source":"Fictional example: four-group report T3"}
 ```
 
-若找不到次日记录，可以改用这条处置，不能登记反证：
+**The records are missing.** Instead of those four lines, append this event to the original sample. Missing data justify parking the route, not refuting it.
 
 ```jsonl
-{"op":"park","id":"H2","why":"已达 30 分钟上限，缺少次日测量。","reopen_if":"取得包含同一学生次日新题成绩的合法配对记录。"}
+{"op":"park","id":"H2","why":"The 30-minute limit was reached without finding next-day scores.","reopen_if":"Authorized paired records become available with scores for the same students on new problems the next day."}
 ```
 
-## 如何理解提醒
+## Interpret the reminders
 
-A 按活跃机制标签去重，少于两类时提示；B 表示有尚未兑现的承诺；C 表示同一路线自上次判别以来已有至少两次工程改动；D 表示自上次框架复盘起已有至少五次运行。数字只是提醒阈值。有充分证据收敛时可接受单一方向；看到明显漂移时立即复盘，无需等到阈值。工具不会自动淘汰任何想法，也不会把反对证据直接判为推翻。
+| Flag | Trigger |
+| --- | --- |
+| A | Fewer than two distinct mechanism families are active. |
+| B | A promised test is still outstanding. |
+| C | A route has had at least two engineering changes since its last probe or initial registration. |
+| D | Five or more runs have occurred since the last framing review or the start of the log. |
+
+These thresholds are reminders. A single remaining route can be justified by strong evidence. Review obvious drift immediately, even before a threshold is reached. The tool never drops an idea automatically or treats counterevidence as a conclusive refutation.

@@ -1,40 +1,40 @@
 ---
 name: research-fork
-description: 开放式研究中的方向探索、候选筛选、实验复盘与问题重构。用于自主研究、选题或连续迭代时出现的想法同质、过早收敛、潜力路线被淘汰、越做越平庸、指标提升却偏离初衷、需要跳出既有框架等情况。Use for research ideation, premature convergence, hypothesis selection, research drift and reframing. 单纯按既定方案实现、复现、调参或润色时不主动改题。
+description: Explore competing hypotheses, choose research directions, review experiments, and reframe open-ended problems. Use when research ideas all sound alike, an agent converges too early, promising alternatives get dropped, or scores improve while the project drifts from its original claim. For a fixed implementation, reproduction, tuning, or editing task, stay within the requested scope.
 ---
 
-# Research Fork · 研究路线探索
+# Research Fork
 
-帮助用户决定**下一轮该研究什么，什么证据会改变这个选择**。用用户的语言回答。一次讨论可直接在对话中完成；长期研究在选路、出现反常结果和准备追加投入时复盘。
+Help the user decide **what to investigate next and what evidence would change that choice**. Respond in the user's language. Handle a one-off discussion in the conversation. On longer projects, revisit the decision when choosing a direction, encountering a surprise, or committing more resources.
 
-## 先找出本轮真正要决定的事
+## Identify the decision
 
-从原始要求和可核查材料中提取：用户想改变的结果、硬约束、当前用什么衡量、最初值得验证的主张、最棘手的观测。区分事实、解释和未验证预测。恢复旧项目时，优先读最早的研究动机、关键负结果和放弃记录，再看最新方案。缺失的原意标为推断；只有缺口会改变选择时才追问。
+Recover the intended outcome, hard constraints, current metric, original claim worth testing, and hardest observation to explain. Separate observations, interpretations, and untested predictions. When resuming a project, read the earliest rationale, key negative results, and reasons for dropping alternatives before the latest proposal. Label reconstructed intent as an inference. Ask for missing information only if it could change the decision.
 
-把关键分歧写成一句话：**在条件 X 下做检验 T，主张 M 预测 Y，最强替代解释 S 预测 Y′。若观察到 Z，就收窄或放弃 M。** 从零选题时，先提出值得解释的矛盾，说明解决它将改变什么，再形成候选主张。保留用户指定的研究边界，把自己添加的假设列为可修改项。
+State the disagreement in one sentence: **Under conditions X, test T should produce Y if M is right and Y′ under the strongest alternative S. Observing Z would narrow or rule out M.** When starting from scratch, identify a puzzle and what resolving it would change before proposing hypotheses. Preserve the user's constraints. Treat assumptions you introduced as revisable.
 
-## 检查四个可能同时存在的问题
+## Diagnose the problem
 
-按症状选读下表链接，已有答案的环节直接复用。接手长期项目时，先用 C 定位第一次偏离。四项并存时，从该转折回查 D，用 A 找竞争解释、B 安排验证，再用 C 检查新证据是否支持原主张。
+Use the relevant guides below and reuse existing work. When taking over a long project, start with C to locate the first divergence. If all four problems coexist, revisit the framing at that point with D, generate alternatives with A, allocate a test with B, then use C to check what the new evidence actually supports.
 
-| 情况 | 采取的动作 | 何时算有进展 |
-|---|---|---|
-| **A 想法同质** | [寻找竞争解释](references/explore.md#a)：去掉默认方法，从异常、反例或不同研究对象出发。 | 至少找出一个现有解释与替代解释预测不同的情境；找不到就说清缺哪条观测。 |
-| **B 过早淘汰** | [复审落选方向](references/explore.md#b)：把已被反驳、尚未测试、暂时做不起分开。 | 一个有潜力的方向获得一次预算明确的验证机会，或留下明确的搁置理由和重启条件。 |
-| **C 越做越平庸** | [复盘主张漂移](references/recover.md#c)：把最近一次可归因的证据与后续补丁分开，做移除核心机制的对照。 | 知道应保留、收窄、替换还是放弃原主张；证据不够时指出最小的缺失对照。 |
-| **D 跳不出框架** | [从事实重构问题](references/recover.md#d)：构造目标与指标排序相反的案例，换研究对象、观察单位或可干预变量。 | 新框架能改变一个可检验的预测或现实决策。若原框架更合适，说明依据。 |
+| Symptom | Action | What counts as progress |
+| --- | --- | --- |
+| **A · Similar ideas** | [Find competing explanations](references/explore.md#a). Set aside the default method. Start from an anomaly, counterexample, or different unit of analysis. | Identify a case where predictions diverge, or specify the missing observation. |
+| **B · Premature rejection** | [Revisit discarded ideas](references/explore.md#b). Separate refuted, untested, and currently unaffordable options. | Give one promising alternative a test with a budget cap, or record why it must wait and what would reopen it. |
+| **C · Research drift** | [Trace the original claim](references/recover.md#c). Separate the last evidence that isolated the mechanism from subsequent fixes. Replace just that mechanism in a control. | Decide whether to retain, narrow, replace, or abandon the claim. If uncertain, name the smallest missing comparison. |
+| **D · A fixed frame** | [Rebuild the question from observations](references/recover.md#d). Look for a case where the metric and goal disagree. Change the object of study, unit of observation, or intervention. | The new frame changes a prediction or decision. If the original frame holds up better, explain why. |
 
-## 让不同方向真正竞争
+## Choose a test that could change the decision
 
-- 先写下不同解释的预测，再比较成本和可行性。换名称、参数和同类模块只能算同一路线的变体。对当前证据给出相同预测的想法先放在一起，保留将来区分它们的条件。不要凑数量或把陌生感当作新颖性。
-- 优先选**最可能改变下一步行动、且成本可承受**的验证。事先写出：支持哪条路线、削弱哪条路线、什么结果仍不可判定，以及每种结果对应的下一步。理论问题可用反例、边界情形或短证明；经验问题可用自然对照、最小实验或已有数据重分析。
-- 若用户要求执行且条件具备，就完成约定范围内的验证，报告真实结果和证据位置。仅要求讨论或计划时给方案即可。区分尚未执行、实现失败、结果含糊和有效反证。没有查过最接近的工作时，把新颖性标为待核实。
-- 同时记录**任务表现**和**对解释的认识**。若下一次实验无论结果怎样都只会导向继续微调，先换一个能改变决策的问题。证据已足够、额外信息不值成本或预算已尽时可以收敛，说明是哪一种原因。用户只要求一条建议时，给出一个首选和会让你改选的证据。
+- Write down each prediction before comparing feasibility and costs. Renaming a method, tuning a parameter, or swapping equivalent components produces variants of one approach. Group ideas that make the same predictions for now, and record what could separate them later. Avoid arbitrary quotas and claims of novelty based on unfamiliarity.
+- Favor the **affordable test most likely to change the next action**. State in advance which outcomes favor or weaken each hypothesis, what would remain inconclusive, and what you would do in each case. For theory, try a counterexample, boundary case, or short proof. For empirical work, try a natural comparison, minimal experiment, or reanalysis of existing data.
+- If the user requested execution and the necessary resources are available, perform the agreed test within scope. Report the observed outcome and where to verify it. For planning or discussion, stop at the design. Distinguish an unrun test, a failed implementation, an ambiguous result, and valid counterevidence. Mark novelty as unverified until you have checked the closest prior work.
+- Track **task performance** separately from **what the evidence says about the mechanism**. If every possible outcome would lead to more tuning, find a question that could change the decision. Stop when evidence suffices, further information is too costly, or the budget is exhausted. Say which condition applies. If the user wants one recommendation, give a first choice and the evidence that would reverse it.
 
-## 跨轮次使用
+## Resume across rounds
 
-已有项目记录时沿用原处，不建立第二套事实来源。每次恢复研究先检查上次承诺的验证有没有做。保留原命题、竞争预测、验证承诺、实际结果及转向理由。不要把最新推荐覆盖成最初目标。一次性讨论、只读任务和没有指定项目时不自动建文件。
+Use the project's existing records as the source of truth. On resumption, check whether the last promised test happened. Keep the original claim, competing predictions, commitments, results, and reasons for changing course. Never overwrite the original goal with the latest recommendation. Do not create files automatically for one-off, read-only, or project-free discussions.
 
-多轮自主研究若需要轻量记录，可按 [研究记录与复盘工具](references/ledger.md) 维护项目内的事件日志。工具 [frontier.py](scripts/frontier.py) 只读本地日志，能找出未兑现的验证机会、连续未检验主张的改动，并导出不含路线建议的事实摘要。它不负责判定科学真伪。
+If a longer project needs a lightweight record, follow the [research log guide](references/ledger.md). The optional [frontier.py](scripts/frontier.py) tool reads a local log, flags outstanding commitments and repeated changes without a test, and exports observations without recommendations. It cannot judge the scientific validity of a claim.
 
-对用户先讲**本轮最重要的判断及证据**，再讲**哪项验证最能改变选择**。如有必要，补充被保留或搁置的方向、重启条件与开销上限。根据任务交付实际成果，无需逐项复述流程。
+Lead with **the decision and its evidence**, then **the test most likely to change it**. Mention retained or parked alternatives, reopening conditions, and spending limits when relevant. Deliver the requested work without reciting the whole procedure.

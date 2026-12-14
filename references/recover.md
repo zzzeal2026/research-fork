@@ -1,47 +1,47 @@
-# 主张漂移与问题重构
+# Diagnose research drift and revisit the framing
 
 ## C
 
-### 找到研究第一次偏离初衷的地方
+### Locate the first departure from the original claim
 
-先重建最短可核查的时间线，只保留**原主张 → 第一次受挫 → 关键修补 → 当前最好结果**。对每个转折分别问：任务表现改变了吗？我们对原机制的信心因何改变？把“提升性能”和“识别原因”分开记录。
+Reconstruct the shortest verifiable timeline: **original claim → first setback → pivotal fix → best result so far**. At each turning point, ask two separate questions: Did task performance change? What evidence changed our confidence in the proposed mechanism? Record improvements and explanations separately.
 
-若最初动机缺失，从最早记录提取一个临时版本，说明不确定性。检查数据范围、样本排除、任务难度、资源投入、基线强度、代理指标是否同时改变。找到第一次出现以下情况的转折：
+If the original rationale is missing, infer a provisional version from the earliest material and label the uncertainty. Check whether the data scope, exclusions, task difficulty, resources, baseline strength, or proxy metric changed at the same time. Find the earliest point where any of the following became true:
 
-- 取消核心机制后，预计最新改进仍然成立。
-- 失败后悄悄改了验证目标，原来的失败样本从评估中消失。
-- 新组件直接解决了任务，原来要检验的假设已无机会失败。
-- 多轮补丁提高了分数，却没有出现能区分竞争解释的观测。
+- The latest improvement would plausibly survive removal of the core mechanism.
+- The evaluation target changed after a failure, and the original failure cases disappeared from the evaluation.
+- A new component solves the task directly, leaving no way for the original hypothesis to fail the test.
+- Several fixes improved the score without yielding an observation that distinguishes competing explanations.
 
-**先做最小对照。** 保留当前最好系统和其他补丁，只把核心机制换成成本、信息量相当的简单对照。若已有结果可复用，先检查条件是否可比。不能直接移除时，考虑等成本替代、自然对照、反例或推导；别把破坏整个系统造成的下降当作核心机制有效的证据。
+**Start with the smallest fair comparison.** Keep the best current system and all later fixes. Substitute a simple control for the core mechanism, matching cost and access to information. Reuse existing results only if the conditions are comparable. If removal would break the system, try a cost-matched substitute, natural comparison, counterexample, or derivation. A drop caused by breaking the system reveals little about the proposed mechanism.
 
-需要分清补丁作用和核心作用、预算也允许时，再补齐四格：
+If you need to separate the effect of the fixes from the effect of the mechanism and have enough resources, complete this comparison:
 
-|  | 无后续补丁 | 有后续补丁 |
-|---|---|---|
-| 简单对照 | S₀ | S₁ |
-| 原始机制 | M₀ | M₁ |
+| Condition | Without later fixes | With later fixes |
+| --- | --- | --- |
+| Simple control | S₀ | S₁ |
+| Original mechanism | M₀ | M₁ |
 
-在同一目标、相当的资源和评估条件下，分别比较 M₀ 与 S₀、M₁ 与 S₁，再看两组差异是否变化。不能只比 M₁ 和 S₀。结合事先约定的实际意义和不确定性判断：
+Use the same target, comparable resources, and consistent evaluation conditions. Compare M₀ with S₀ and M₁ with S₁, then examine how the two differences compare. Comparing only M₁ with S₀ confounds the mechanism with the later fixes. Interpret the results using the agreed threshold for practical importance and the uncertainty in the estimates.
 
-- 两组都有稳定差异：保留原主张，继续排查替代解释。
-- 只在有补丁时有差异：提出机制与补丁相互依赖的条件性主张，另行验证。
-- 主要收益由简单对照加补丁解释：保留可用成果，收窄或放弃原机制归因。
-- 数据不足、区间过宽或条件不一致：标为未判定，说明哪项补充最值钱。
+- **A consistent advantage in both comparisons:** retain the claim while continuing to check rival explanations.
+- **An advantage only with the fixes:** propose a narrower claim about an interaction between the mechanism and the fixes, then test it separately.
+- **The control plus fixes accounts for most of the gain:** keep the useful engineering work and narrow or withdraw the attribution to the original mechanism.
+- **Sparse data, wide intervals, or incomparable conditions:** leave the question open and name the most valuable missing comparison.
 
-**允许有价值的转向。** 如果新发现比原主张更有解释力，明确写下“旧预测、使其失效的证据、新预测、下一次检验”。用户要交付可用系统时保留工程收益。原创新主张只是待检验的假说，不能为了维护它而忽略反证。
+**Allow a justified change of direction.** When a new finding explains more than the original claim, record the old prediction, the evidence against it, the new prediction, and the next test. Preserve useful engineering gains when the user needs a working system. Give contrary evidence its due even when it undermines the most original part of the proposal.
 
-示例：最初主张是“解释错因能提高迁移”，后来工具加入了更多答题线索。对照应保留同样的线索和学习时间，只替换解释环节，再用无提示新题检验。若只测当堂正确率，先执行 D。
+**Example.** The original claim was that explaining mistakes improves transfer. The tool later added more hints. Keep the hints and learning time the same, replace only the explanation step, and test on new problems without hints. If the only measure is in-class accuracy, address D first.
 
 ## D
 
-### 检查框架是否把关键差异抹掉了
+### Check whether the framing hides a distinction that matters
 
-1. **遮住推荐，只保留事实。** 保留用户目标和硬约束、可观察事件、反例及测量局限。把主流方法、默认指标、上轮结论和团队偏好放到另一栏。明确哪些条件由用户固定，哪些由研究者自行设定。
-2. **构造排序反转。** 设想两种可行结果，当前指标偏好甲，真实目标却偏好乙。也可找出两种观测完全相同、实际决策必须不同的情形。先标成思想实验，再查现实中是否可能发生。一个想象出的例子不能直接推翻现有指标。
-3. **改变一个关键选择。** 例如把观察单位从单次答题变成同一学生跨时间的迁移，把“提高平均得分”改为“识别什么反馈对哪些错误类型有效”，或从拟合预测改成确定哪些量根本不可识别。说清新框架新增了什么可观察量、会改变哪项行动以及成本。
-4. **用原始约束复核。** 让两个框架在相同案例上给出决策。若只改变措辞，合并；若证据支持原框架，保留它；若新框架需要改变用户目标或超预算，列为待确认的替代方案，按原约定继续可逆工作。
+1. **Set recommendations aside.** Retain the user's goal and hard constraints, observations, counterexamples, and measurement limitations. List prevailing methods, default metrics, previous conclusions, and team preferences separately. Distinguish user requirements from choices made by the researcher.
+2. **Look for a ranking reversal.** Construct two plausible outcomes where the metric favors one but the real goal favors the other. Alternatively, find two situations that look identical in the available data yet call for different actions. Label this a thought experiment until you check whether it can occur in practice. An imagined case alone does not invalidate a metric.
+3. **Change one consequential choice.** Switch from individual answers to the same student's performance over time. Replace “improve average scores” with “which feedback helps with which errors?” Or move from prediction to asking what the available observations cannot identify. State what new observation the alternative requires, which decision it would change, and what it costs.
+4. **Recheck the original constraints.** Apply both frames to the same cases. Merge them if the difference is only verbal. Retain the original if the evidence favors it. When the alternative would change the user's goal or exceed the budget, present it for confirmation and continue only reversible work within the agreed scope.
 
-例如，提示直接给出答案会使当堂通过率很高，独立解题能力却可能没有改善。若目标是减轻当下操作负担，这个指标仍可能合理。若目标是学习迁移，最便宜的判别材料可能是现有的延迟、无提示新题记录。先确认目标，再决定是否换指标。
+For instance, a hint that gives away the answer could raise in-class pass rates without improving independent problem solving. That metric may still make sense if the goal is to reduce immediate effort. If the goal is transfer, existing records of delayed, unassisted performance on new problems may provide the cheapest test. Confirm the goal before changing the metric.
 
-在代理指标与现实结果冲突、连续修补仍解释不了反例、大额追加投入或准备宣布结论时重做这项检查。没有新证据、没有决策分歧时结束复盘。
+Repeat this check when a proxy conflicts with real outcomes, successive fixes fail to explain a counterexample, or the project is about to make a major investment or announce a conclusion. End the review when there is no new evidence and no remaining disagreement that would change a decision.

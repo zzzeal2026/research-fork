@@ -29,7 +29,7 @@ def require(ok, message):
 def unique(pairs):
     obj = {}
     for key, value in pairs:
-        require(key not in obj, f'字段重复: {key}')
+        require(key not in obj, f'Duplicate field: {key}')
         obj[key] = value
     return obj
 
@@ -39,19 +39,19 @@ def text(value):
 
 
 def validate(row):
-    require(isinstance(row, dict), '每行需要一个 JSON 对象')
+    require(isinstance(row, dict), 'Each line must contain a JSON object')
     op = row.get('op')
-    require(text(op) and op in FIELDS, '未知或缺少 op')
+    require(text(op) and op in FIELDS, 'Missing or unknown op')
     fields = FIELDS[op].split()
     unknown = set(row) - {'op', *fields} - EXTRA.get(op, set())
-    require(not unknown, f'未知字段: {sorted(unknown)}')
+    require(not unknown, f'Unknown fields: {sorted(unknown)}')
     for key in fields:
-        require(text(row.get(key)), f'{op}.{key} 必须是非空字符串')
+        require(text(row.get(key)), f'{op}.{key} must be a nonempty string')
     if op == 'frame':
         limits = row.get('constraints')
-        require(isinstance(limits, list) and all(map(text, limits)), 'constraints 应为字符串数组')
+        require(isinstance(limits, list) and all(map(text, limits)), 'constraints must be an array of nonempty strings')
     if op == 'review' and 'proxy' in row:
-        require(text(row['proxy']), 'proxy 必须是非空字符串')
+        require(text(row['proxy']), 'proxy must be a nonempty string')
     return op
 
 
@@ -67,14 +67,14 @@ class Frontier:
         self.counterevidence = {}
 
     def live(self, rid):
-        require(rid in self.routes, f'路线未登记: {rid}')
+        require(rid in self.routes, f'Unregistered route: {rid}')
         route = self.routes[rid]
-        require(route['state'] == 'active', f'路线未激活: {rid}；如有新依据，先 reopen')
+        require(route['state'] == 'active', f'Route {rid} is inactive. Use reopen first if new evidence warrants it.')
         return route
 
     def apply(self, n, row):
         op = validate(row)
-        require((self.frame is None) == (op == 'frame'), '首条必须是 frame，且只能声明一次')
+        require((self.frame is None) == (op == 'frame'), 'The first event must be frame, and frame can appear only once')
         rid = row.get('id')
         if op == 'frame':
             self.frame = {k: row[k] for k in ('goal', 'constraints', 'proxy')}
@@ -82,7 +82,7 @@ class Frontier:
             # Deliberately exclude sources, run notes, proxy and preferred methods.
             self.facts.append({'line': n, 'obs': row['obs']})
         elif op == 'route':
-            require(rid not in self.routes, f'重复路线: {rid}；改写预测请另建 id')
+            require(rid not in self.routes, f'Duplicate route: {rid}. Use a new id for a revised prediction.')
             self.routes[rid] = {**row, 'state': 'active', 'untested_changes': 0, 'opened': n}
             del self.routes[rid]['op']
         elif op == 'review':
@@ -91,14 +91,14 @@ class Frontier:
             if 'proxy' in row:
                 self.frame['proxy'] = row['proxy']
         elif op == 'reopen':
-            require(rid in self.routes and self.routes[rid]['state'] != 'active', '只能重启已搁置或已反驳的路线')
+            require(rid in self.routes and self.routes[rid]['state'] != 'active', 'Only parked or refuted routes can be reopened')
             route = self.routes[rid]
             route.update(state='active', opened=n, why=row['why'])
             route.pop('reopen_if', None)
             route.pop('evidence', None)
         elif op == 'reserve':
             self.live(rid)
-            require(self.reserved is None, '上一项承诺尚未处理，不能覆盖')
+            require(self.reserved is None, 'Resolve the outstanding commitment before reserving another test')
             self.reserved = {'id': rid, 'cap': row['cap'], 'line': n, 'runs_waited': 0}
         elif op == 'run':
             self.run(n, row)
@@ -108,7 +108,7 @@ class Frontier:
                 basis = row.get('evidence')
                 require(type(basis) is int and basis > route['opened'] and
                         rid in self.counterevidence.get(basis, ()),
-                        'evidence 必须指向本次激活后明确削弱该路线的 probe 行号')
+                        'evidence must cite the line of a probe marked against this route since its latest activation')
                 route.update(state='refuted', evidence=basis)
             else:
                 route.update(state='parked', reopen_if=row['reopen_if'])
@@ -119,16 +119,16 @@ class Frontier:
     def run(self, n, row):
         rid, kind = row['id'], row['kind']
         route = self.live(rid)
-        require(kind in ('patch', 'invalid', 'probe'), 'kind 只能是 patch、invalid 或 probe')
+        require(kind in ('patch', 'invalid', 'probe'), 'kind must be patch, invalid, or probe')
         effects = row.get('effects', {})
         if kind == 'probe':
-            require(isinstance(effects, dict) and rid in effects, 'probe.effects 必须包含本次目标路线')
+            require(isinstance(effects, dict) and rid in effects, 'A probe must include the target route in effects')
             for key, effect in effects.items():
                 self.live(key)
-                require(effect in ('support', 'against', 'unclear'), f'无效的判别结果: {key}')
+                require(effect in ('support', 'against', 'unclear'), f'Invalid effect for route: {key}')
             self.counterevidence[n] = {k for k, v in effects.items() if v == 'against'}
         else:
-            require('effects' not in row, '补丁或无效运行不能用来判别主张')
+            require('effects' not in row, 'Only a probe can specify effects')
         self.runs += 1
         self.since_review += 1
         route['last_run'] = {'line': n, 'kind': kind}
@@ -145,24 +145,24 @@ class Frontier:
                     self.reserved['invalid_at'] = n
 
     def report(self, brief=False):
-        require(self.frame is not None, '没有研究记录')
+        require(self.frame is not None, 'The research log is empty')
         if brief:
             return {'goal': self.frame['goal'], 'constraints': self.frame['constraints'], 'facts': self.facts}
         active = [r for r in self.routes.values() if r['state'] == 'active']
         flags = []
         if len({r['family'].strip().casefold() for r in active}) < 2:
-            flags.append('A: 活跃机制类别不足两类。检查是否有实质分歧，或说明已有收敛依据。')
+            flags.append('A: Fewer than two mechanism families are active. Look for a competing explanation or justify convergence.')
         if self.reserved:
             rid = self.reserved['id']
             if 'invalid_at' in self.reserved:
-                flags.append(f'B: {rid} 验证未成功执行，先核对剩余预算；不可据此否定方向。')
+                flags.append(f'B: The test of {rid} did not run successfully. Check the remaining budget. A failed run does not refute the claim.')
             else:
-                flags.append(f'B: {rid} 尚未兑现验证承诺；先验证或明确搁置理由。')
+                flags.append(f'B: The promised test of {rid} is pending. Run it or record why it must wait.')
         for r in active:
             if r['untested_changes'] >= 2:
-                flags.append(f"C: {r['id']} 已有 {r['untested_changes']} 次改动未检验核心主张，检查归因。")
+                flags.append(f"C: {r['id']} has had {r['untested_changes']} changes without a test of its central claim. Check what caused the gains.")
         if self.since_review >= 5:
-            flags.append('D: 复查代理指标是否仍能代表真实目标，寻找排序反转案例。')
+            flags.append('D: Check whether the proxy and the actual goal could rank two options in opposite orders.')
         return {**self.frame, 'flags': flags, 'reserved': self.reserved, 'runs': self.runs,
                 'since_review': self.since_review, 'last_review': self.last_review,
                 'routes': list(self.routes.values())}
@@ -176,14 +176,15 @@ def read_log(lines):
         try:
             board.apply(n, json.loads(line, object_pairs_hook=unique))
         except ValueError as exc:
-            raise ValueError(f'第 {n} 行: {exc}') from exc
+            raise ValueError(f'Line {n}: {exc}') from exc
     return board
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['check', 'brief'])
-    parser.add_argument('log', type=Path, help='UTF-8 JSONL 研究日志')
+    parser.add_argument('mode', choices=['check', 'brief'],
+                        help='check: replay decisions and flag risks; brief: show the goal, constraints and recorded facts')
+    parser.add_argument('log', type=Path, help='Path to a UTF-8 JSONL research log')
     args = parser.parse_args()
     try:
         with args.log.open(encoding='utf-8-sig') as lines:
