@@ -45,6 +45,27 @@ Alternatively, download the repository ZIP, extract it, and rename the top-level
 
 > Use $research-fork to reconsider the ideas we set aside. Starting with just the goal, constraints, and verifiable observations, would we make the same choice?
 
+## Fork-and-Flush: restart without losing the work
+
+> Use $research-fork to prepare two independent Fork-and-Flush branches. Keep the original requirements, verified results, and the exact limits of failed attempts. Leave out the previous conversation and its recommendations. Compare both branches against the same criterion.
+
+If several linear models fail, the evidence may rule out a linear fit while leaving a quadratic solution open. Give a fresh conversation the observations and the actual failure boundary, not the verdict “no solution exists.”
+
+1. **Freeze.** Save the best verified result. Agree on a common test and a total budget for the round.
+2. **Fork and flush.** Give each branch a separate copy of the approved inputs in a new conversation. Supply only its own `START.md` and `workspace/`. Run branches in parallel when authorized, or use separate chats one after another.
+3. **Compare.** Verify each result against the original requirements. Continue with the strongest eligible branch or keep the parent. Missing evidence leaves the question open.
+
+Try the packet generator from the repository root with Python 3.9+ (on Windows use `py -X utf8` instead of `python3`):
+
+```sh
+python3 scripts/fork_flush.py prepare references/example.jsonl lesson-round --branches 2 --budget 6 --criterion "Test transfer on unfamiliar problems the next day without hints. Keep practice time fixed."
+python3 scripts/fork_flush.py compare lesson-round
+```
+
+This creates a new `lesson-round/` with two packets and three checks per branch. The first comparison returns `pending`. After the independent runs, the coordinator fills in `reviews.json` and runs `compare` again. Use `--workspace` and repeated `--include` options to carry specific files. No project files are copied by default.
+
+**The helper prepares the handoff; it cannot clear a live conversation or launch agents.** It does not merge any files. See the [full walkthrough](references/fork-and-flush.md) for the report format, numeric scoring, ties, and qualitative review. Adapted from [Fork-and-Flush](https://arxiv.org/abs/2610.07447).
+
 ## Optional: review a research log
 
 For a one-off discussion, the agent only needs [SKILL.md](SKILL.md) and the relevant guides. For longer projects, keep your existing research notes or use the optional JSONL log.
@@ -59,7 +80,7 @@ python3 scripts/frontier.py brief references/example.jsonl
 - `check` replays the log. The sample flags both **B** (the promised test of H2 is still pending) and **C** (two changes to H1 without testing its central claim).
 - `brief` prints only the original goal, hard constraints, and observations marked as facts, with their line numbers. You still need to assess the reliability of those observations.
 
-The tool reads the file you specify. It does not access the network, modify the log, or run experiments. Keep real logs in your own project to avoid publishing private research data.
+`frontier.py` reads the file you specify. It does not access the network, modify the log, or run experiments. Keep real logs in your own project to avoid publishing private research data.
 
 [Explore alternatives](references/explore.md) · [Diagnose drift and reframe](references/recover.md) · [Log format and examples](references/ledger.md)
 

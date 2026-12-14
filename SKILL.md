@@ -1,6 +1,6 @@
 ---
 name: research-fork
-description: Explore competing hypotheses, choose research directions, review experiments, and reframe open-ended problems. Use when research ideas all sound alike, an agent converges too early, promising alternatives get dropped, or scores improve while the project drifts from its original claim. For a fixed implementation, reproduction, tuning, or editing task, stay within the requested scope.
+description: Explore competing hypotheses, choose research directions, review experiments, and reframe open-ended problems. Use when research ideas all sound alike, an agent converges too early, promising alternatives get dropped, scores improve while the project drifts from its original claim, or a stalled agent needs a fresh-context restart (Fork-and-Flush). For a fixed implementation, reproduction, tuning, or editing task, stay within the requested scope.
 ---
 
 # Research Fork
@@ -23,6 +23,12 @@ Use the relevant guides below and reuse existing work. When taking over a long p
 | **B · Premature rejection** | [Revisit discarded ideas](references/explore.md#b). Separate refuted, untested, and currently unaffordable options. | Give one promising alternative a test with a budget cap, or record why it must wait and what would reopen it. |
 | **C · Research drift** | [Trace the original claim](references/recover.md#c). Separate the last evidence that isolated the mechanism from subsequent fixes. Replace just that mechanism in a control. | Decide whether to retain, narrow, replace, or abandon the claim. If uncertain, name the smallest missing comparison. |
 | **D · A fixed frame** | [Rebuild the question from observations](references/recover.md#d). Look for a case where the metric and goal disagree. Change the object of study, unit of observation, or intervention. | The new frame changes a prediction or decision. If the original frame holds up better, explain why. |
+
+## Restart a stalled investigation with Fork-and-Flush
+
+When repeated attempts share an assumption, local failures are turning into a claim of impossibility, or the user requests a fresh start, follow [Fork-and-Flush](references/fork-and-flush.md). In a long run, budget a checkpoint before resources run low. Preserve the original goal, hard constraints, checked artifacts, and scoped failure evidence. Withhold the transcript, rankings, and unsupported verdicts.
+
+Use separate fresh contexts with the same inputs, acceptance rule, and bounded allocations. If independent execution is unavailable or unauthorized, prepare handoffs for the user; never simulate independent runs in one chat. The optional [round helper](scripts/fork_flush.py) prepares isolated file copies and compares reviewed results. It does not launch agents. Resume one verified direction or keep the parent and record the unresolved question. Respect existing commitments and stop conditions.
 
 ## Choose a test that could change the decision
 

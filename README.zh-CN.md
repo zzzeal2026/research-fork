@@ -47,6 +47,27 @@ Skill 的指令和参考资料使用英文，你可以直接用中文提问：
 
 > 用 $research-fork 重新评估被搁置的方向。只保留原始目标、硬约束和可核查事实，看看会不会做出不同的选择。
 
+## Fork-and-Flush：保留研究成果，换新对话探索
+
+> 用 $research-fork 准备两个独立的 Fork-and-Flush 分支。保留原始要求、已验证的结果和此前失败的具体条件，不带入旧对话和推荐结论。按同一标准比较两个分支。
+
+例如，试过几种线性模型都失败了，证据可能只排除了线性解，二次函数仍有可能满足要求。新对话应该拿到观测数据和线性方法失败的条件，避免把“整个问题无解”当作已知事实。
+
+1. **固定起点。** 保存当前最好的已验证结果，约定共同的验收标准和本轮总预算。
+2. **独立探索。** 每个分支用一个全新对话，只接收自己的 `START.md` 和 `workspace/`。获得授权后可以并行，也可以用不同的新对话依次研究。
+3. **比较结果。** 按原始要求复核证据，选择合格且表现更好的分支继续研究。没有明确改进就保留原方案，证据不足的问题仍然待解。
+
+在仓库根目录试用，要求 Python 3.9+。Windows 下将 `python3` 换成 `py -X utf8`：
+
+```sh
+python3 scripts/fork_flush.py prepare references/example.jsonl lesson-round --branches 2 --budget 6 --criterion "次日用无提示的陌生题检验学习迁移，练习时长保持一致。"
+python3 scripts/fork_flush.py compare lesson-round
+```
+
+命令会新建 `lesson-round/`，生成两份交接材料，每个分支最多做三次检查。首次比较会显示 `pending`。独立探索结束后，由复核人填写 `reviews.json`，再运行 `compare`。如需携带代码和数据，通过 `--workspace` 指定来源目录，用多个 `--include` 逐个选择文件。默认不复制项目文件。
+
+**脚本只准备交接材料和比较结果，无法清空当前对话、启动 Agent 或自动合并代码。** [英文操作指南](references/fork-and-flush.md) 包含报告格式、定量评分、平局和定性复核流程。方法参考 [Fork-and-Flush](https://arxiv.org/abs/2610.07447)。
+
 ## 可选：跨轮次复盘
 
 单次讨论只需要 [SKILL.md](SKILL.md) 和相关参考资料。长期项目可以沿用已有研究记录，也可以使用 JSONL 日志。下列命令在仓库根目录运行，脚本仅使用 Python 3.9+ 标准库。Windows 下将 `python3` 换成 `py -X utf8`。
@@ -59,7 +80,7 @@ python3 scripts/frontier.py brief references/example.jsonl
 - `check` 回放事件。示例会同时提示 **B**（H2 的验证承诺尚未兑现）和 **C**（H1 连续两次改动没有检验核心主张）。
 - `brief` 只输出原始目标、硬约束，以及标为事实的观测和对应行号，便于重新构思。它不替你判断哪些观测可靠。
 
-脚本只读取指定文件，不联网、不写入日志、不自动执行实验。请把真实研究日志保存在自己的项目中，避免将未公开数据提交到公开仓库。
+`frontier.py` 只读取指定文件，不联网、不写入日志、不自动执行实验。请把真实研究日志保存在自己的项目中，避免将未公开数据提交到公开仓库。
 
 [方向生成与筛选](references/explore.md) · [主张漂移与问题重构](references/recover.md) · [日志格式与示例](references/ledger.md)
 

@@ -15,6 +15,8 @@ python3 scripts/frontier.py brief references/example.jsonl
 - **brief** prints the original goal, hard constraints, and observations explicitly recorded as `fact`, with their line numbers. Try generating alternatives from that brief, then compare them to the existing routes. The brief omits rankings, proxy metrics, source paths, and run notes. It cannot undo prior exposure to the full context. Check the observations for hidden preferences, sensitive details, and missing negative results.
 - A malformed log returns exit code 2. Successful replay returns 0 even if there are reminders. The tool does not write files, conduct experiments, or track actual spending. You must assess whether the mechanisms are distinct, comparisons are fair, and evidence is sufficient.
 
+To use the facts in separate fresh conversations, follow [Fork-and-Flush](fork-and-flush.md). First record the precise scope of any verified failure as a neutral `fact`. Keep the authoritative log, remaining budget, and outstanding commitments with the coordinator. The separate round helper never edits this log.
+
 ## Event format
 
 Start with the [seven-line fictional example](example.jsonl). Record only events that happened. Never invent a `run` for a proposed test. To reconstruct an existing project, use verified records and cite their sources. The `op` field identifies the event:
